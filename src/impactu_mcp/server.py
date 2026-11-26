@@ -121,6 +121,19 @@ Topics = Annotated[str | None, Field(description=(
 TopicLevel = Literal["domain", "field", "subfield", "topic"]
 TOPIC_LEVELS = ("domain", "field", "subfield", "topic")
 SOURCE_SCAN_LIMIT = 3000
+_api_h_index_range = None  # whether /search/sources honours h_index_range; probed once
+
+
+async def api_has_h_index_range():
+    """Older deployments ignore h_index_range; an impossible minimum returns 0 matches only where it is applied."""
+    global _api_h_index_range
+    if _api_h_index_range is None:
+        try:
+            d = await client.get("/search/sources", {"h_index_range": "100000", "max": 1, "page": 1})
+            _api_h_index_range = (d.get("meta") or {}).get("count") == 0
+        except ApiError:
+            return False
+    return _api_h_index_range
 
 
 async def call(path, params=None):
@@ -370,6 +383,7 @@ async def search_sources(
         "Subject category words, matched at word starts in the journal's Scimago/DOAJ categories, e.g. 'ecolog' matches "
         "Ecology and Ecological Modeling but not Gynecology. Several alternatives with '|': 'ecolog|conservation'."))] = None,
     min_h_index: Annotated[int | None, Field(ge=0, description="Keep journals whose latest Scimago h-index is at least this.")] = None,
+    max_h_index: Annotated[int | None, Field(ge=0, description="Keep journals whose latest Scimago h-index is at most this.")] = None,
     in_doaj: Annotated[bool | None, Field(description="true: only journals listed in DOAJ (vetted open access and APC data).")] = None,
     sort: Annotated[Literal["citations_desc", "products_desc", "alphabetical_asc", "h_index_desc"], Field(description=(
         "citations_desc and products_desc count Colombian products in ImpactU; h_index_desc is the Scimago h-index."))] = "citations_desc",
@@ -380,15 +394,22 @@ async def search_sources(
     Scimago quartile, APC range, subject category, minimum Scimago h-index, DOAJ listing. Each source comes with
     publisher, ISSN, open access, APC, quartile, h-index and subjects.
 
-    subject, min_h_index, in_doaj and sort=h_index_desc are applied by this server over the API's matches, scanning
-    up to 3,000 of them; if `complete` is false, narrow with open_access, scimago_quartiles or source_types (for
-    example one quartile per call) and merge."""
-    if not any((query, open_access, source_types, scimago_quartiles, apc_range, topics, subject, min_h_index is not None, in_doaj)):
+    The h-index range goes to the API (h_index_range) where it supports it. subject, in_doaj, sort=h_index_desc and,
+    on older API versions, the h-index range are applied by this server over the API's matches, scanning up to
+    3,000 of them; if `complete` is false, narrow with open_access, scimago_quartiles or source_types (for example
+    one quartile per call) and merge."""
+    h_range = min_h_index is not None or max_h_index is not None
+    if not any((query, open_access, source_types, scimago_quartiles, apc_range, topics, subject, h_range, in_doaj)):
         raise ToolError("Give a query or at least one filter.")
+    if min_h_index is not None and max_h_index is not None and min_h_index > max_h_index:
+        raise ToolError("min_h_index is larger than max_h_index.")
     params = {"keywords": query, "status": open_access, "source_types": source_types, "scimago_quartiles": scimago_quartiles,
               "apc_range": apc_range, "topics": topic_urls(topics),
               "sort": "citations_desc" if sort == "h_index_desc" else sort}
-    local = subject or min_h_index is not None or in_doaj is not None or sort == "h_index_desc"
+    h_in_api = h_range and await api_has_h_index_range()
+    if h_in_api:
+        params["h_index_range"] = f"{min_h_index or 0}" + (f",{max_h_index}" if max_h_index is not None else "")
+    local = subject or (h_range and not h_in_api) or in_doaj is not None or sort == "h_index_desc"
     if not local:
         d = await call("/search/sources", {**params, "max": page_size, "page": page})
         return {**C.page_meta(d.get("meta"), page, page_size), "sources": [C.source(s) for s in d.get("data") or []]}
@@ -404,6 +425,8 @@ async def search_sources(
             if pattern and not any(pattern.search(x) for x in C.subjects(s)):
                 continue
             if min_h_index is not None and (row.get("scimago_h_index") or -1) < min_h_index:
+                continue
+            if max_h_index is not None and (row.get("scimago_h_index") is None or row["scimago_h_index"] > max_h_index):
                 continue
             if in_doaj is not None and bool(row.get("in_doaj")) != in_doaj:
                 continue

@@ -167,3 +167,11 @@ async def test_journal_filters(url):
     assert hs == sorted(hs, reverse=True) and min(hs) > 50
     assert all(s["open_access_status"] == "diamond" for s in r["sources"])
     assert not any("Gynecolog" in " ".join(s.get("subjects", [])) and "Ecolog" not in " ".join(s.get("subjects", [])) for s in r["sources"])
+
+
+async def test_h_index_range(url):
+    # Sent to the API as h_index_range where supported, filtered here otherwise; the result must be the same.
+    r = await call(url, "search_sources", query="ecology", open_access="diamond", min_h_index=10, max_h_index=20, page_size=25)
+    hs = [s["scimago_h_index"] for s in r["sources"]]
+    assert hs and all(10 <= h <= 20 for h in hs)
+    assert "_error" in await call(url, "search_sources", query="ecology", min_h_index=30, max_h_index=20)
