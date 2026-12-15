@@ -11,8 +11,6 @@ users on the Free plan (which allows one custom connector). It needs no account 
 
 - **Claude (web, desktop, mobile; any plan, Free included):** Settings → Connectors → Add custom connector, URL
   `https://impactu-mcp.onrender.com/mcp` (temporary server; it must end in `/mcp`), no OAuth.
-- **ChatGPT (paid plans; on Business, Enterprise and Edu an admin must allow custom connectors):** Plugins →
-  Add custom MCP server, the same URL, no authentication. Not yet verified with a real account.
 - **Claude Code plugin** (the connector plus the `impactu-mcp-connector` skill to deploy, test and maintain it):
 
   ```bash

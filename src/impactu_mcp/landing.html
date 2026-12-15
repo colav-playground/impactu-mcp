@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conector MCP de ImpactU</title>
-<meta name="description" content="Conecta Claude o ChatGPT con ImpactU, el sistema abierto de información de investigación de Colombia.">
+<meta name="description" content="Conecta Claude con ImpactU, el sistema abierto de información de investigación de Colombia.">
 <link rel="icon" href="{{favicon}}">
 <link rel="preload" href="/static/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -101,7 +101,6 @@ section h2 { color: var(--title); font-weight: 800; font-size: clamp(1.6rem, 3.6
 .cards { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
 .card { background: var(--card); border: 1px solid var(--line); padding: 1.3rem 1.3rem 1.1rem; border-top: 6px solid var(--blue); }
 .card.code { border-top-color: var(--title); }
-.card.chatgpt { border-top-color: var(--amber); }
 .card h3 { color: var(--title); font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; }
 .card ol { padding-left: 1.2rem; margin: 0 0 .8rem; }
 .card li { margin-bottom: .45rem; }
@@ -185,7 +184,7 @@ footer code { overflow-wrap: anywhere; }
     <div class="wrap">
       <p class="tagline">Model Context Protocol</p>
       <h1 class="bar"><span class="impact">Impact</span><span class="u">U</span> en tu asistente de IA</h1>
-      <p class="lead">Conecta Claude o ChatGPT con ImpactU, el sistema abierto de información de investigación de Colombia,
+      <p class="lead">Conecta Claude con ImpactU, el sistema abierto de información de investigación de Colombia,
         y pregunta en lenguaje natural por productos, investigadores, grupos, instituciones y revistas.</p>
       {{dev_notice}}
       <div class="urlcard">
@@ -198,7 +197,7 @@ footer code { overflow-wrap: anywhere; }
       <ul class="facts">
         <li>Sin cuenta ni clave</li>
         <li>Solo lectura</li>
-        <li>Claude (incluido el plan gratuito) y ChatGPT</li>
+        <li>Claude web, escritorio, móvil y Claude Code</li>
       </ul>
     </div>
   </div>
@@ -228,17 +227,6 @@ footer code { overflow-wrap: anywhere; }
             <button class="copy" type="button" data-copy="cmd-claude-code">Copiar</button>
           </div>
           <p class="note">Compruébalo con <code>/mcp</code> dentro de Claude Code. Otros clientes MCP: transporte <em>Streamable HTTP</em> con la misma URL.</p>
-        </article>
-
-        <article class="card chatgpt">
-          <h3>ChatGPT <span class="pill">por verificar</span></h3>
-          <ol>
-            <li>Necesitas un plan de pago (Plus, Pro, Business, Enterprise o Edu). En Business, Enterprise y Edu, un administrador debe permitir los conectores MCP personalizados.</li>
-            <li>En <a href="https://chatgpt.com">chatgpt.com</a> (web), abre <span class="kbd">Plugins</span> y elige <span class="kbd">+ → Add custom MCP server</span>.</li>
-            <li>URL: la del conector. Autenticación: <span class="kbd">No authentication</span>.</li>
-            <li>Acepta el aviso, crea el plugin y actívalo en el chat.</li>
-          </ol>
-          <p class="note">OpenAI cambia estos menús con frecuencia: si no ves la opción, activa el «modo desarrollador» en la configuración de ChatGPT.</p>
         </article>
       </div>
     </div>
@@ -295,7 +283,7 @@ footer code { overflow-wrap: anywhere; }
         <li><strong>Solo lectura.</strong> Las herramientas consultan la API pública de ImpactU y no modifican nada.</li>
         <li><strong>Sin cuentas ni claves.</strong> Este servidor no guarda tus preguntas ni las respuestas; solo registros técnicos de acceso (dirección IP, hora y ruta).</li>
         <li><strong>Datos personales.</strong> Entrega nombres, afiliaciones e identificadores públicos (ORCID, Google Scholar, OpenAlex, Scienti), igual que impactu.colav.co. Los números de documento de identidad se eliminan aunque la API los entregue.</li>
-        <li><strong>Tu asistente.</strong> Claude o ChatGPT procesan las respuestas según la política de privacidad de su proveedor. Pueden equivocarse: verifica las cifras importantes en <a href="https://impactu.colav.co">impactu.colav.co</a>.</li>
+        <li><strong>Tu asistente.</strong> Claude procesa las respuestas según la política de privacidad de Anthropic. Pueden equivocarse: verifica las cifras importantes en <a href="https://impactu.colav.co">impactu.colav.co</a>.</li>
       </ul>
     </div>
   </section>

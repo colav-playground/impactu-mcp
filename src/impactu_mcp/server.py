@@ -562,7 +562,6 @@ async def home(request: Request) -> Response:
     return JSONResponse({
         "name": "ImpactU MCP server", "version": __version__, "mcp_endpoint": url, "api_base": API_BASE,
         "how_to_use": f"Claude: Settings > Connectors > Add custom connector, URL {url}. "
-                      f"ChatGPT: Plugins > Add custom MCP server, URL {url}, no authentication. "
                       f"Claude Code: claude mcp add --transport http impactu {url}",
         "data": "https://impactu.colav.co", "docs": "https://help.impactu.colav.co",
     }, headers=vary)
@@ -576,7 +575,7 @@ def build_app():
         enable_dns_rebinding_protection=True,
         allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*", *hosts, *[f"{h}:*" for h in hosts]],
         allowed_origins=["http://127.0.0.1:*", "http://localhost:*", "https://claude.ai", "https://claude.com",
-                         "https://chatgpt.com", *[f"https://{h}" for h in hosts]],
+                         *[f"https://{h}" for h in hosts]],
     )
     inner = mcp.streamable_http_app(stateless_http=True, json_response=True, transport_security=security,
                                     host=os.environ.get("HOST", "127.0.0.1"))

@@ -1,4 +1,4 @@
-"""Landing page (in Spanish) that browsers get at /: what the connector is and how to add it to Claude or ChatGPT."""
+"""Landing page (in Spanish) that browsers get at /: what the connector is and how to add it to Claude."""
 import html
 import re
 from importlib.resources import files
