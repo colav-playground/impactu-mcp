@@ -11,6 +11,8 @@ users on the Free plan (which allows one custom connector). It needs no account 
 
 - **Claude (web, desktop, mobile; any plan, Free included):** Settings → Connectors → Add custom connector, URL
   `https://impactu-mcp.onrender.com/mcp` (temporary server; it must end in `/mcp`), no OAuth.
+- **ChatGPT (paid plans; on Business, Enterprise and Edu an admin must allow custom connectors):** Plugins →
+  Add custom MCP server, the same URL, no authentication. Not yet verified with a real account.
 - **Claude Code plugin** (the connector plus the `impactu-mcp-connector` skill to deploy, test and maintain it):
 
   ```bash
@@ -22,6 +24,11 @@ users on the Free plan (which allows one custom connector). It needs no account 
   [`dist/impactu-mcp-connector.zip`](https://github.com/colav-playground/impactu-mcp/raw/main/dist/impactu-mcp-connector.zip)
   and upload it in Settings → Capabilities → Skills. Rebuild it after editing the skill:
   `cd skills && zip -qr -X ../dist/impactu-mcp-connector.zip impactu-mcp-connector`.
+
+Opening the server's address in a browser (or the `/mcp` URL, which redirects there) shows a landing page in Spanish
+with these steps, the connector URL of that deployment, example questions and the tools; it flags a server that uses
+the development API. Scripts asking `/` for JSON get the same facts as JSON. The page is
+`src/impactu_mcp/landing.html`, filled in by `landing.py`.
 
 ## Tools
 

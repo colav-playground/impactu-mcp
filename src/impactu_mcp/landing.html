@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conector MCP de ImpactU</title>
+<meta name="description" content="Conecta Claude o ChatGPT con ImpactU, el sistema abierto de información de investigación de Colombia.">
+<link rel="icon" href="{{favicon}}">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #2c415a; --muted: #4c5b6f; --navy: #39658c; --teal: #46b3b3; --amber: #ffaa00; --link: #1a6ef5;
+  --bg: #ffffff; --surface: #f8fafc; --surface-2: #f1f5f9; --border: #e2e8f0;
+  --hero: linear-gradient(135deg, #fff1cf 0%, #e6f4f2 55%, #fff1d1 100%);
+  --button: linear-gradient(135deg, #2b5f9e, #0b7a89);
+  --code-bg: #10243a; --code-ink: #e6f4f2;
+  --notice-bg: #fff6e0; --notice-border: #ffd27a; --notice-ink: #5c4b22;
+  --shadow: 0 1px 2px rgba(44, 65, 90, .06), 0 8px 24px rgba(44, 65, 90, .06);
+  --heading: Montserrat, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --body: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #e3ebf4; --muted: #a6b4c4; --navy: #9cc0e4; --link: #7fb0ff;
+    --bg: #0e1924; --surface: #14222f; --surface-2: #1a2b3b; --border: #263a4d;
+    --hero: linear-gradient(135deg, #1c2732 0%, #12302f 55%, #29251a 100%);
+    --code-bg: #07111b; --notice-bg: #2e2510; --notice-border: #7a5a14; --notice-ink: #f5d9a0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); }
+a { color: var(--link); }
+code { font-family: var(--mono); font-size: .9em; }
+h1, h2, h3 { font-family: var(--heading); color: var(--navy); line-height: 1.25; margin: 0 0 .5em; }
+h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; }
+
+header.top { border-bottom: 1px solid var(--border); background: var(--bg); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
+.brand svg { height: 30px; width: auto; display: block; }
+.lg-mark { fill: var(--teal); } .lg-cut { fill: var(--bg); } .lg-word { fill: var(--navy); } .lg-u { fill: var(--amber); }
+.pill { display: inline-block; font: 600 .75rem/1 var(--heading); padding: .4em .7em; border-radius: 99px;
+        background: var(--surface-2); color: var(--navy); border: 1px solid var(--border); white-space: nowrap; }
+.pill-dev { background: var(--amber); color: #3b2a00; border-color: transparent; }
+.pill-check { background: var(--notice-bg); color: var(--notice-ink); border-color: var(--notice-border); }
+header.top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+header.top nav a:hover { color: var(--link); }
+
+.hero { background: var(--hero); border-bottom: 1px solid var(--border); }
+.hero .wrap { padding-block: 56px 48px; }
+.eyebrow { font: 600 .8rem/1 var(--heading); letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0 0 1rem; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 46rem; margin: 0 0 1.5rem; }
+.notice { background: var(--notice-bg); border: 1px solid var(--notice-border); color: var(--notice-ink);
+          border-radius: 10px; padding: .8rem 1rem; max-width: 46rem; margin: 0 0 1.5rem; font-size: .95rem; }
+.notice code { overflow-wrap: anywhere; }
+.urlcard { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
+           padding: 1rem 1.1rem; max-width: 46rem; }
+.urlcard .label { display: block; font: 600 .8rem/1 var(--heading); color: var(--muted); margin-bottom: .6rem; }
+.copyrow { display: flex; gap: .6rem; align-items: stretch; flex-wrap: wrap; }
+.copyrow code { flex: 1 1 16rem; min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+                padding: .6rem .8rem; font-size: 1rem; overflow-wrap: anywhere; color: var(--ink); }
+button.copy { font: 600 .9rem/1 var(--heading); color: #fff; background: var(--button); border: 0; border-radius: 8px;
+              padding: .7rem 1.1rem; cursor: pointer; min-width: 6.5rem; }
+button.copy:hover { filter: brightness(1.08); }
+button.copy:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; margin: 1.25rem 0 0; color: var(--muted); font-size: .95rem; }
+.facts li::before { content: "✓"; color: var(--teal); font-weight: 700; margin-right: .4rem; }
+
+section { padding-block: 48px 8px; }
+.section-intro { color: var(--muted); margin: 0 0 1.5rem; max-width: 46rem; }
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.25rem 1rem;
+        border-top: 4px solid var(--teal); }
+.card.chatgpt { border-top-color: var(--amber); }
+.card.code { border-top-color: var(--navy); }
+.card ol { padding-left: 1.2rem; margin: .25rem 0 .75rem; }
+.card li { margin-bottom: .45rem; }
+.card .note { font-size: .88rem; color: var(--muted); margin: .5rem 0 0; }
+.cmd { display: flex; gap: .5rem; align-items: stretch; flex-wrap: wrap; margin: .5rem 0 .75rem; }
+.cmd pre { flex: 1 1 14rem; min-width: 0; margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 8px;
+           padding: .7rem .8rem; white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.5 var(--mono); }
+.cmd button.copy { min-width: 0; padding: .6rem .9rem; }
+.kbd { font-weight: 600; }
+
+.examples { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.examples li { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--amber);
+               border-radius: 10px; padding: .8rem 1rem; }
+.tip { color: var(--muted); font-size: .95rem; margin-top: 1rem; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--border); }
+th { font: 600 .85rem/1.3 var(--heading); color: var(--navy); background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; color: var(--navy); }
+
+.privacy { padding-left: 1.2rem; max-width: 52rem; }
+.privacy li { margin-bottom: .5rem; }
+
+footer { margin-top: 56px; border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: .9rem; }
+footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+footer code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://impactu.colav.co" aria-label="ImpactU">
+      <svg viewBox="0 0 1547.7 325" role="img" aria-hidden="true">
+        <path class="lg-mark" d="M324.9 183.7h-65.1c-7.3 0-15.4-4.4-15.4-13.1v-17.2c0-8.7 8-13.2 15.4-13.2h65.1V66.4h-66.4v1.9c0 37.9-22.8 69-68.5 69h-2.5v49.1h2.5c45.7 0 68.5 31.1 68.5 69v1.9h66.4V183.7z"/>
+        <path class="lg-mark" d="M138.3 186.5v-49.1h-2.5c-45.7 0-68.5-31.1-68.5-69v-1.9H0v73.7h66c7.3 0 15.4 4.4 15.4 13.1v17.2c0 8.7-8 13.1-15.4 13.1H0v73.7h67.3v-1.9c0-37.9 22.8-69 68.5-69L138.3 186.5z"/>
+        <path class="lg-mark" d="M256.6 257.5c-37.9 0-69-22.8-69-68.5v-2.5h-49.1v2.5c0 45.7-31.1 68.5-69 68.5h-1.9V325h73.7v-66c0-7.3 4.4-15.4 13.1-15.4h17.2c8.7 0 13.1 8 13.1 15.4v66h73.7v-67.5H256.6z"/>
+        <path class="lg-mark" d="M138.3 134.9v2.5h49.1v-2.5c0-45.7 31.1-68.5 69-68.5h1.9V0h-73.7v65.1c0 7.3-4.4 15.4-13.1 15.4h-17.2c-8.7 0-13.2-8-13.2-15.4V0H67.5v66.4h1.9C107.3 66.4 138.3 89.3 138.3 134.9z"/>
+        <path class="lg-cut" d="M258.5 255.5c0-37.9-22.8-69-68.5-69h-2.5v2.5c0 45.6 31.1 68.5 69 68.5h1.9L258.5 255.5z"/>
+        <path class="lg-cut" d="M67.5 255.5v1.9h1.9c37.9 0 69-22.8 69-68.5v-2.5h-2.5C90.3 186.5 67.5 217.6 67.5 255.5z"/>
+        <path class="lg-cut" d="M258.5 68.4v-1.9h-1.9c-37.9 0-69 22.8-69 68.5v2.5h2.5C235.7 137.4 258.5 106.3 258.5 68.4z"/>
+        <path class="lg-cut" d="M69.3 66.4h-1.9v1.9c0 37.9 22.8 69 68.5 69h2.5v-2.5C138.3 89.3 107.3 66.4 69.3 66.4z"/>
+        <rect class="lg-word" x="400.8" y="66.4" width="44.2" height="190.9"/>
+        <path class="lg-word" d="M697.4 115.3c-9-4.6-19.3-7-31-7c-14 0-26.4 3.4-37.2 10.1c-6.2 3.8-11.4 8.4-15.6 13.8c-3.4-5.5-7.7-10.1-13-13.7c-10.1-6.8-21.9-10.2-35.3-10.2c-12 0-22.7 2.6-32 7.8c-5.4 3-10.1 6.8-14 11.4v-17h-40.6v146.7h42.5v-73.6c0-8.7 1.4-15.9 4.1-21.5c2.7-5.6 6.5-9.9 11.5-12.7c4.9-2.8 10.5-4.2 16.6-4.2c8.9 0 15.8 2.8 20.6 8.5c4.8 5.6 7.2 14.4 7.2 26.2v77.4h42.5v-73.6c0-8.7 1.4-15.9 4.1-21.5c2.7-5.6 6.5-9.9 11.5-12.7c4.9-2.8 10.5-4.2 16.6-4.2c8.9 0 15.8 2.8 20.7 8.5c4.9 5.6 7.4 14.4 7.4 26.2v77.4h42.5v-84c0-14.9-2.6-27.1-7.8-36.7C713.4 127.1 706.4 120 697.4 115.3z"/>
+        <path class="lg-word" d="M878.9 117.8c-11-6.3-23.4-9.4-37.2-9.4c-12.9 0-24 2.7-33.3 8.2c-4.9 2.9-9.1 6.5-12.8 11v-17H755v199.6h42.5v-68.5c3.5 3.8 7.4 7 11.7 9.6c9.3 5.5 20.1 8.2 32.5 8.2c13.8 0 26.2-3.1 37.2-9.3s19.7-14.9 26.2-26.2s9.7-24.6 9.7-40.1c0-15.3-3.2-28.5-9.7-39.8C898.6 132.8 889.9 124.1 878.9 117.8z M866.6 205.6c-3.4 6.1-7.8 10.8-13.4 14c-5.5 3.3-11.9 4.9-19 4.9s-13.5-1.6-19.1-4.9c-5.6-3.3-10.1-8-13.4-14c-3.3-6.1-4.9-13.3-4.9-21.7c0-8.5 1.6-15.8 4.9-21.8c3.3-6 7.7-10.6 13.4-13.9c5.6-3.3 12-4.9 19.1-4.9s13.4 1.6 19 4.9c5.5 3.3 10 7.9 13.4 13.9s5 13.3 5 21.8C871.7 192.3 870 199.5 866.6 205.6z"/>
+        <path class="lg-word" d="M1045.4 124.2c-12.4-10.5-29.7-15.8-52.1-15.8c-11.6 0-23.1 1.5-34.4 4.6c-11.3 3.1-20.9 7.5-28.9 13.1l15.3 29.7c5.3-4.2 11.7-7.5 19.2-10s15.2-3.7 23-3.7c11.5 0 20 2.5 25.5 7.6s8.3 12.2 8.3 21.3h-33.8c-14.9 0-27 1.9-36.3 5.6c-9.3 3.7-16 8.9-20.3 15.4s-6.4 14.2-6.4 22.9c0 8.4 2.2 15.9 6.5 22.6c4.4 6.7 10.6 12 18.8 16c8.2 3.9 18 5.9 29.5 5.9c12.9 0 23.5-2.5 31.6-7.4c5.5-3.3 9.9-7.7 13.1-13.1v18.3h39.8v-83.7C1063.9 151.2 1057.8 134.8 1045.4 124.2z M1009.1 225.8c-5.6 3.4-12 5-19.1 5c-7.5 0-13.3-1.6-17.6-4.8s-6.4-7.5-6.4-13c0-4.9 1.9-9 5.6-12.3c3.7-3.3 10.6-4.9 20.6-4.9h29.2v15C1018.9 217.5 1014.8 222.4 1009.1 225.8z"/>
+        <path class="lg-word" d="M1144.2 148.2c5.8-3.3 12.4-4.9 19.6-4.9c6.7 0 13 1.6 18.7 4.9c5.7 3.3 10.5 8.4 14.3 15.3l33-17.7c-5.5-12-13.9-21.2-25.4-27.7s-24.9-9.7-40.4-9.7c-15.8 0-29.9 3.2-42.3 9.7s-22 15.4-29 26.7c-7 11.4-10.5 24.4-10.5 39.1c0 14.5 3.5 27.5 10.5 39s16.7 20.4 29 26.9c12.4 6.5 26.5 9.7 42.3 9.7c15.4 0 28.9-3.2 40.4-9.7c11.5-6.5 19.9-15.6 25.4-27.4l-33-18c-3.8 7.1-8.6 12.2-14.3 15.4c-5.7 3.2-12 4.8-18.7 4.8c-7.3 0-13.8-1.6-19.6-4.9c-5.8-3.3-10.4-7.9-13.8-13.9s-5-13.3-5-21.8s1.7-15.8 5-21.8C1133.8 156.1 1138.3 151.5 1144.2 148.2z"/>
+        <path class="lg-word" d="M1336 220.2c-4.7 3.6-10.5 5.5-17.2 5.5c-5.6 0-10.1-1.7-13.4-5c-3.3-3.4-4.9-8.1-4.9-14.3v-59.7h36.5V114h-36.5V78.1H1258v35.7h-22.6v32.7h22.6v60.3c0 17.5 4.8 30.6 14.5 39.4c9.6 8.8 23.1 13.2 40.4 13.2c6.5 0 12.9-0.8 19-2.3s11.3-3.9 15.7-7L1336 220.2z"/>
+        <path class="lg-u" d="M1461.3 263.3c-27.1 0-48.3-7.5-63.5-22.6c-15.3-15.1-22.9-36.6-22.9-64.6v-107h44.2v105.3c0 18.2 3.7 31.3 11.2 39.3s17.9 12 31.4 12s23.9-4 31.4-12s11.2-21.1 11.2-39.3V69.1h43.6V176c0 28-7.6 49.5-22.9 64.6C1509.6 255.7 1488.4 263.3 1461.3 263.3z"/>
+      </svg>
+      <span class="pill">Conector MCP</span>{{dev_badge}}
+    </a>
+    <nav><a href="https://impactu.colav.co">Ir a impactu.colav.co →</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Model Context Protocol</p>
+      <h1>ImpactU en tu asistente de IA</h1>
+      <p class="lead">Conecta Claude o ChatGPT con ImpactU, el sistema abierto de información de investigación de Colombia,
+        y pregunta en lenguaje natural por productos, investigadores, grupos, instituciones y revistas.</p>
+      {{dev_notice}}
+      <div class="urlcard">
+        <span class="label" id="mcp-url-label">URL del conector</span>
+        <div class="copyrow">
+          <code id="mcp-url" aria-labelledby="mcp-url-label">{{mcp_url}}</code>
+          <button class="copy" type="button" data-copy="mcp-url">Copiar</button>
+        </div>
+      </div>
+      <ul class="facts">
+        <li>Sin cuenta ni clave</li>
+        <li>Solo lectura</li>
+        <li>Claude (incluido el plan gratuito) y ChatGPT</li>
+      </ul>
+    </div>
+  </div>
+
+  <section id="conectar">
+    <div class="wrap">
+      <h2>Cómo conectarlo</h2>
+      <p class="section-intro">Se configura una sola vez. Después, menciona «ImpactU» en tus preguntas para que el asistente use el conector.</p>
+      <div class="cards">
+        <article class="card">
+          <h3>Claude <span class="pill">web · escritorio · móvil</span></h3>
+          <ol>
+            <li>En <a href="https://claude.ai">claude.ai</a> o en la app de escritorio, abre <span class="kbd">Configuración → Conectores</span> (<em>Settings → Connectors</em>).</li>
+            <li>Elige <span class="kbd">Agregar conector personalizado</span> (<em>Add custom connector</em>).</li>
+            <li>Nombre: <code>{{connector_name}}</code>. URL: la del conector. Deja vacíos los campos de OAuth.</li>
+            <li>En un chat, abre el menú de herramientas y activa {{connector_name}}. También queda disponible en la app móvil.</li>
+          </ol>
+          <p class="note">El plan gratuito permite un conector personalizado. En Team y Enterprise lo agrega un propietario de la organización y los miembros lo activan.</p>
+        </article>
+
+        <article class="card code">
+          <h3>Claude Code</h3>
+          <p>En la terminal:</p>
+          <div class="cmd">
+            <pre id="cmd-claude-code">claude mcp add --transport http {{server_name}} {{mcp_url}}</pre>
+            <button class="copy" type="button" data-copy="cmd-claude-code">Copiar</button>
+          </div>
+          <p class="note">Compruébalo con <code>/mcp</code> dentro de Claude Code. Otros clientes MCP: transporte <em>Streamable HTTP</em> con la misma URL.</p>
+        </article>
+
+        <article class="card chatgpt">
+          <h3>ChatGPT <span class="pill pill-check">por verificar</span></h3>
+          <ol>
+            <li>Necesitas un plan de pago (Plus, Pro, Business, Enterprise o Edu). En Business, Enterprise y Edu, un administrador debe permitir los conectores MCP personalizados.</li>
+            <li>En <a href="https://chatgpt.com">chatgpt.com</a> (web), abre <span class="kbd">Plugins</span> y elige <span class="kbd">+ → Add custom MCP server</span>.</li>
+            <li>URL: la del conector. Autenticación: <span class="kbd">No authentication</span>.</li>
+            <li>Acepta el aviso, crea el plugin y actívalo en el chat.</li>
+          </ol>
+          <p class="note">OpenAI cambia estos menús con frecuencia: si no ves la opción, activa el «modo desarrollador» en la configuración de ChatGPT.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="ejemplos">
+    <div class="wrap">
+      <h2>Qué puedes preguntar</h2>
+      <ul class="examples">
+        <li>«Usando ImpactU, ¿cuántos artículos publicó la Universidad del Valle en revistas Q1 en 2024?»</li>
+        <li>«¿Cuáles son los 10 investigadores de la Universidad de Antioquia con más citas en ImpactU y cuál es su categoría en Minciencias?»</li>
+        <li>«Busca en ImpactU revistas de ecología de acceso abierto diamante (sin APC) en el cuartil Q1.»</li>
+        <li>«¿Qué productos sobre malaria con autores colombianos hay en ImpactU desde 2020, y cuántos son de acceso abierto?»</li>
+        <li>«Según ImpactU, ¿con qué países coautora más el Grupo de Física Fundamental e Interdisciplinaria?»</li>
+        <li>«¿Cuándo se actualizaron por última vez los datos de ImpactU?»</li>
+      </ul>
+      <p class="tip">El asistente encadena varias herramientas por ti: primero encuentra el identificador de la institución o del grupo y luego consulta sus productos o indicadores.</p>
+    </div>
+  </section>
+
+  <section id="herramientas">
+    <div class="wrap">
+      <h2>Herramientas</h2>
+      <p class="section-intro">Todas son de solo lectura y consultan la API pública de ImpactU.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Herramienta</th><th>Para qué sirve</th></tr></thead>
+          <tbody>
+            <tr><td><code>autocomplete</code></td><td>Encuentra identificadores por nombre: persona, institución, facultad, departamento, grupo o revista.</td></tr>
+            <tr><td><code>search_products</code></td><td>Busca productos por palabras clave y filtros: años, tipo, acceso abierto, países, número de autores, categoría del grupo y temas de OpenAlex.</td></tr>
+            <tr><td><code>list_products</code></td><td>Productos de una persona, institución, facultad, departamento, grupo o revista.</td></tr>
+            <tr><td><code>get_product</code></td><td>Un producto: tipos por fuente, revista y su cuartil Scimago, citas, acceso abierto, resumen, identificadores, grupos y autores.</td></tr>
+            <tr><td><code>find_product_by_doi</code></td><td>Productos con un DOI.</td></tr>
+            <tr><td><code>get_product_authors</code></td><td>Lista completa de autores en orden de firma, por páginas; opcionalmente solo los colombianos.</td></tr>
+            <tr><td><code>search_people</code>, <code>get_person</code></td><td>Investigadores: afiliaciones en el tiempo, productos, citas, índice h, categoría Minciencias e identificadores ORCID, Google Scholar y OpenAlex.</td></tr>
+            <tr><td><code>search_affiliations</code>, <code>get_affiliation</code></td><td>Instituciones, facultades, departamentos y grupos, con sus unidades internas.</td></tr>
+            <tr><td><code>search_sources</code>, <code>get_source</code></td><td>Revistas por nombre, acceso abierto (diamante = sin APC), cuartil Scimago, APC, área, índice h mínimo y DOAJ; editorial, ISSN y Publindex.</td></tr>
+            <tr><td><code>get_indicator</code></td><td>Indicadores de ImpactU: citas por año, cuartiles, coautoría por país, índice h por grupo, APC y otros.</td></tr>
+            <tr><td><code>get_filter_options</code></td><td>Valores válidos de los filtros, con conteos, incluido el árbol de temas de OpenAlex.</td></tr>
+            <tr><td><code>get_database_info</code></td><td>Totales y fecha de la última actualización de los datos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacidad">
+    <div class="wrap">
+      <h2>Datos y privacidad</h2>
+      <ul class="privacy">
+        <li><strong>Solo lectura.</strong> Las herramientas consultan la API pública de ImpactU y no modifican nada.</li>
+        <li><strong>Sin cuentas ni claves.</strong> Este servidor no guarda tus preguntas ni las respuestas; solo registros técnicos de acceso (dirección IP, hora y ruta).</li>
+        <li><strong>Datos personales.</strong> Entrega nombres, afiliaciones e identificadores públicos (ORCID, Google Scholar, OpenAlex, Scienti), igual que impactu.colav.co. Los números de documento de identidad se eliminan aunque la API los entregue.</li>
+        <li><strong>Tu asistente.</strong> Claude o ChatGPT procesan las respuestas según la política de privacidad de su proveedor. Pueden equivocarse: verifica las cifras importantes en <a href="https://impactu.colav.co">impactu.colav.co</a>.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ImpactU es un desarrollo de Colav, Universidad de Antioquia.</span>
+    <nav>
+      <a href="https://impactu.colav.co">impactu.colav.co</a>
+      <a href="https://help.impactu.colav.co">Ayuda</a>
+      <a href="https://github.com/colav-playground/impactu-mcp">Código en GitHub</a>
+    </nav>
+    <span>Versión {{version}} · API <code>{{api_base}}</code></span>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll("button.copy").forEach(function (button) {
+  button.addEventListener("click", function () {
+    var text = document.getElementById(button.dataset.copy).textContent.trim();
+    var done = function (label) {
+      button.textContent = label;
+      setTimeout(function () { button.textContent = "Copiar"; }, 1800);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done("¡Copiada!"); }, function () { done("Cópiala a mano"); });
+    } else {
+      var range = document.createRange();
+      range.selectNodeContents(document.getElementById(button.dataset.copy));
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      done("Seleccionada");
+    }
+  });
+});
+</script>
+</body>
+</html>
