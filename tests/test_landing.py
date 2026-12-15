@@ -18,6 +18,13 @@ def test_browsers_get_the_landing_page_with_this_servers_url():
     assert "{{" not in r.text
 
 
+def test_the_font_is_served_by_this_server():
+    page = client.get("/", headers={"accept": BROWSER}).text
+    assert 'url("/static/montserrat.woff2")' in page and "fonts.googleapis" not in page
+    r = client.get("/static/montserrat.woff2")
+    assert r.status_code == 200 and r.headers["content-type"] == "font/woff2" and r.content[:4] == b"wOF2"
+
+
 def test_scripts_still_get_json():
     r = client.get("/", headers={"accept": "application/json"})
     assert r.json()["mcp_endpoint"] == "https://mcp.example.org/mcp"

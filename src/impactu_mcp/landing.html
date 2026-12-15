@@ -6,108 +6,145 @@
 <title>Conector MCP de ImpactU</title>
 <meta name="description" content="Conecta Claude o ChatGPT con ImpactU, el sistema abierto de información de investigación de Colombia.">
 <link rel="icon" href="{{favicon}}">
+<link rel="preload" href="/static/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Montserrat (SIL Open Font License 1.1), served by this server: no request leaves for a font service */
+@font-face { font-family: "Montserrat"; src: url("/static/montserrat.woff2") format("woff2");
+             font-weight: 100 900; font-style: normal; font-display: swap; }
+
+/* Palette of the ImpactU manual (2024) */
 :root {
   color-scheme: light;
-  --ink: #2c415a; --muted: #4c5b6f; --navy: #39658c; --teal: #46b3b3; --amber: #ffaa00; --link: #1a6ef5;
-  --bg: #ffffff; --surface: #f8fafc; --surface-2: #f1f5f9; --border: #e2e8f0;
-  --hero: linear-gradient(135deg, #fff1cf 0%, #e6f4f2 55%, #fff1d1 100%);
-  --button: linear-gradient(135deg, #2b5f9e, #0b7a89);
-  --code-bg: #10243a; --code-ink: #e6f4f2;
-  --notice-bg: #fff6e0; --notice-border: #ffd27a; --notice-ink: #5c4b22;
-  --shadow: 0 1px 2px rgba(44, 65, 90, .06), 0 8px 24px rgba(44, 65, 90, .06);
-  --heading: Montserrat, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --body: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --night: #00131e;        /* chapter pages */
+  --title: #002b47;        /* headings */
+  --blue: #3b72a1;         /* "Impact" */
+  --amber: #ffaa00;        /* "U", bars and blocks */
+  --cream: #ffefce; --cream-2: #fff5e1; --sand: #ffd47f;
+  --gray: #f0f0f0;         /* chapter panels */
+  --ink: #1d3247; --muted: #4c5b6f; --line: #dfe3e8;
+  --bg: #ffffff; --card: #ffffff; --section-alt: var(--gray);
+  --numeral: #f0f0f0; --numeral-alt: #ffffff;
+  --link: #2f6597; --code-bg: #00131e; --code-ink: #ffefce;
+  --font: Montserrat, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --ink: #e3ebf4; --muted: #a6b4c4; --navy: #9cc0e4; --link: #7fb0ff;
-    --bg: #0e1924; --surface: #14222f; --surface-2: #1a2b3b; --border: #263a4d;
-    --hero: linear-gradient(135deg, #1c2732 0%, #12302f 55%, #29251a 100%);
-    --code-bg: #07111b; --notice-bg: #2e2510; --notice-border: #7a5a14; --notice-ink: #f5d9a0;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    --title: #ffffff; --blue: #8fbfe8; --ink: #dce6ef; --muted: #a9b8c6; --line: #1f3a4f;
+    --bg: #04192a; --card: #0e2d45; --section-alt: #082234;
+    --numeral: #0b2537; --numeral-alt: #0c2a3f;
+    --link: #8fbfe8; --code-bg: #000c13;
   }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); }
-a { color: var(--link); }
-code { font-family: var(--mono); font-size: .9em; }
-h1, h2, h3 { font-family: var(--heading); color: var(--navy); line-height: 1.25; margin: 0 0 .5em; }
-h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; letter-spacing: -.01em; }
-h2 { font-size: 1.5rem; font-weight: 700; }
-h3 { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.65 var(--font); }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--mono); font-size: .88em; }
+h1, h2, h3 { font-family: var(--font); line-height: 1.15; margin: 0; }
+.wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding-inline: 20px; }
+.u { color: var(--amber); }
+.impact { color: var(--blue); }
 
-header.top { border-bottom: 1px solid var(--border); background: var(--bg); }
-header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 14px; flex-wrap: wrap; }
+/* the short amber bar the manual puts over every title */
+.bar::before { content: ""; display: block; width: 2.6rem; height: .38rem; background: var(--amber); margin-bottom: .9rem; }
+
+/* header */
+header.top { background: var(--bg); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding-block: 16px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
-.brand svg { height: 30px; width: auto; display: block; }
-.lg-mark { fill: var(--teal); } .lg-cut { fill: var(--bg); } .lg-word { fill: var(--navy); } .lg-u { fill: var(--amber); }
-.pill { display: inline-block; font: 600 .75rem/1 var(--heading); padding: .4em .7em; border-radius: 99px;
-        background: var(--surface-2); color: var(--navy); border: 1px solid var(--border); white-space: nowrap; }
-.pill-dev { background: var(--amber); color: #3b2a00; border-color: transparent; }
-.pill-check { background: var(--notice-bg); color: var(--notice-ink); border-color: var(--notice-border); }
-header.top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+.brand svg { height: 32px; width: auto; display: block; }
+.lg-mark { fill: #46b3b3; } .lg-cut { fill: var(--bg); } .lg-word { fill: var(--blue); } .lg-u { fill: var(--amber); }
+.pill { display: inline-block; font: 600 .72rem/1 var(--font); letter-spacing: .02em; padding: .45em .75em; border-radius: 99px;
+        background: var(--cream-2); color: #002b47; border: 1px solid var(--sand); white-space: nowrap; }
+.pill-dev { background: var(--amber); color: var(--night); border-color: var(--amber); }
+header.top nav a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; }
 header.top nav a:hover { color: var(--link); }
 
-.hero { background: var(--hero); border-bottom: 1px solid var(--border); }
-.hero .wrap { padding-block: 56px 48px; }
-.eyebrow { font: 600 .8rem/1 var(--heading); letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0 0 1rem; }
-.lead { font-size: 1.15rem; color: var(--muted); max-width: 46rem; margin: 0 0 1.5rem; }
-.notice { background: var(--notice-bg); border: 1px solid var(--notice-border); color: var(--notice-ink);
-          border-radius: 10px; padding: .8rem 1rem; max-width: 46rem; margin: 0 0 1.5rem; font-size: .95rem; }
-.notice code { overflow-wrap: anywhere; }
-.urlcard { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
-           padding: 1rem 1.1rem; max-width: 46rem; }
-.urlcard .label { display: block; font: 600 .8rem/1 var(--heading); color: var(--muted); margin-bottom: .6rem; }
+/* hero: a chapter page of the manual */
+.hero { position: relative; overflow: hidden; background: var(--night); color: #e8eef4; }
+.hero .wrap { padding-block: 64px 56px; }
+.tagline { font-size: .78rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--sand); margin: 0 0 1.6rem; }
+.hero h1 { color: #fff; font-weight: 800; font-size: clamp(2.2rem, 5.6vw, 3.6rem); letter-spacing: -.015em; max-width: 15ch; }
+.hero h1 .impact { color: #8fbfe8; }
+.lead { font-size: clamp(1.02rem, 2vw, 1.18rem); font-weight: 300; color: #c9d6e2; max-width: 44rem; margin: 1.4rem 0 1.8rem; }
+.notice { border-left: 6px solid var(--amber); background: rgba(255, 170, 0, .1); color: #ffe7b8;
+          padding: .85rem 1.1rem; max-width: 44rem; margin: 0 0 1.8rem; font-size: .92rem; }
+.notice strong { color: #fff; }
+.notice code { overflow-wrap: anywhere; color: #ffefce; }
+.urlcard { background: #fff; color: var(--night); max-width: 44rem; padding: 1rem 1.1rem 1.1rem; border-top: 6px solid var(--amber); }
+.urlcard .label { display: block; font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #4c5b6f; margin-bottom: .6rem; }
 .copyrow { display: flex; gap: .6rem; align-items: stretch; flex-wrap: wrap; }
-.copyrow code { flex: 1 1 16rem; min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-                padding: .6rem .8rem; font-size: 1rem; overflow-wrap: anywhere; color: var(--ink); }
-button.copy { font: 600 .9rem/1 var(--heading); color: #fff; background: var(--button); border: 0; border-radius: 8px;
-              padding: .7rem 1.1rem; cursor: pointer; min-width: 6.5rem; }
-button.copy:hover { filter: brightness(1.08); }
-button.copy:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
-.facts { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; margin: 1.25rem 0 0; color: var(--muted); font-size: .95rem; }
-.facts li::before { content: "✓"; color: var(--teal); font-weight: 700; margin-right: .4rem; }
+.copyrow code { flex: 1 1 16rem; min-width: 0; background: var(--gray); padding: .65rem .85rem; font-size: 1rem; overflow-wrap: anywhere; color: var(--night); }
+button.copy { font: 700 .9rem/1 var(--font); color: var(--night); background: var(--amber); border: 0; padding: .75rem 1.2rem; cursor: pointer; min-width: 6.5rem; }
+button.copy:hover { background: #ffbb33; }
+button.copy:focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; list-style: none; padding: 0; margin: 1.4rem 0 0; color: #c9d6e2; font-size: .92rem; }
+.facts li::before { content: ""; display: inline-block; width: .55rem; height: .55rem; background: var(--amber); margin-right: .55rem; vertical-align: .05em; }
+/* blocks of the manual's cover, in the corner */
+.pixels { position: absolute; top: 0; right: 0; z-index: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+          width: min(34vw, 340px); aspect-ratio: 1; pointer-events: none; }
+.pixels i { display: block; }
+.pixels .a { background: var(--amber); } .pixels .s { background: var(--sand); opacity: .55; }
+.pixels .c { background: var(--cream); opacity: .22; } .pixels .d { background: var(--cream); opacity: .08; }
 
-section { padding-block: 48px 8px; }
-.section-intro { color: var(--muted); margin: 0 0 1.5rem; max-width: 46rem; }
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.25rem 1rem;
-        border-top: 4px solid var(--teal); }
+/* numbered sections, like the manual's chapters */
+section { position: relative; overflow: hidden; padding-block: 64px clamp(6rem, 14vw, 9.5rem); }
+section.alt { background: var(--section-alt); }
+.numeral { position: absolute; z-index: 0; right: clamp(8px, 4vw, 48px); bottom: -.2em; margin: 0;
+           font: 800 clamp(7rem, 20vw, 14rem)/1 var(--font); letter-spacing: -.04em; color: var(--numeral); pointer-events: none; user-select: none; }
+section.alt .numeral { color: var(--numeral-alt); }
+section h2 { color: var(--title); font-weight: 800; font-size: clamp(1.6rem, 3.6vw, 2.3rem); letter-spacing: -.01em; margin-bottom: .8rem; }
+.section-intro { color: var(--muted); margin: 0 0 1.8rem; max-width: 46rem; }
+
+.cards { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); padding: 1.3rem 1.3rem 1.1rem; border-top: 6px solid var(--blue); }
+.card.code { border-top-color: var(--title); }
 .card.chatgpt { border-top-color: var(--amber); }
-.card.code { border-top-color: var(--navy); }
-.card ol { padding-left: 1.2rem; margin: .25rem 0 .75rem; }
+.card h3 { color: var(--title); font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.card ol { padding-left: 1.2rem; margin: 0 0 .8rem; }
 .card li { margin-bottom: .45rem; }
-.card .note { font-size: .88rem; color: var(--muted); margin: .5rem 0 0; }
-.cmd { display: flex; gap: .5rem; align-items: stretch; flex-wrap: wrap; margin: .5rem 0 .75rem; }
-.cmd pre { flex: 1 1 14rem; min-width: 0; margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 8px;
-           padding: .7rem .8rem; white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.5 var(--mono); }
-.cmd button.copy { min-width: 0; padding: .6rem .9rem; }
-.kbd { font-weight: 600; }
+.card li::marker { color: var(--blue); font-weight: 700; }
+.card p { margin: 0 0 .6rem; }
+.card .note { font-size: .86rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .4rem; }
+.cmd { display: flex; gap: .5rem; align-items: stretch; flex-wrap: wrap; margin: .3rem 0 .9rem; }
+.cmd pre { flex: 1 1 14rem; min-width: 0; margin: 0; background: var(--code-bg); color: var(--code-ink); padding: .75rem .85rem;
+           white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.55 var(--mono); }
+.cmd button.copy { min-width: 0; padding: .6rem .95rem; }
+.kbd { font-weight: 700; }
 
-.examples { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.examples li { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--amber);
-               border-radius: 10px; padding: .8rem 1rem; }
-.tip { color: var(--muted); font-size: .95rem; margin-top: 1rem; }
+.examples { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.examples li { background: var(--cream-2); color: var(--night); border-left: 6px solid var(--amber); padding: .95rem 1.1rem; font-weight: 500; }
+@media (prefers-color-scheme: dark) { .examples li { background: var(--card); color: var(--ink); } }
+.tip { color: var(--muted); font-size: .95rem; margin: 1.3rem 0 0; max-width: 46rem; }
 
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95rem; }
-th, td { text-align: left; vertical-align: top; padding: .65rem .9rem; border-bottom: 1px solid var(--border); }
-th { font: 600 .85rem/1.3 var(--heading); color: var(--navy); background: var(--surface-2); }
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .93rem; }
+th, td { text-align: left; vertical-align: top; padding: .7rem .95rem; border-bottom: 1px solid var(--line); }
+th { font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--title); border-bottom: 3px solid var(--amber); }
 tr:last-child td { border-bottom: 0; }
-td code { white-space: nowrap; color: var(--navy); }
+td code { white-space: nowrap; color: var(--blue); font-weight: 600; }
 
-.privacy { padding-left: 1.2rem; max-width: 52rem; }
-.privacy li { margin-bottom: .5rem; }
+/* the closing chapter is dark, like the manual's chapter pages */
+section.night { background: var(--night); color: #c9d6e2; }
+section.night h2 { color: #fff; }
+section.night .numeral { color: #082536; }
+section.night a { color: #8fbfe8; }
+.privacy { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 60rem; }
+.privacy li { border-top: 1px solid #1f3a4f; padding-top: .9rem; }
+.privacy strong { display: block; color: #fff; font-weight: 700; margin-bottom: .2rem; }
 
-footer { margin-top: 56px; border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: .9rem; }
-footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; }
-footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+footer { background: var(--bg); color: var(--muted); font-size: .88rem; border-top: 6px solid var(--amber); }
+footer .wrap { padding-block: 26px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .8rem 2rem; }
+footer .motto { flex-basis: 100%; font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--blue); }
+footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; }
 footer code { overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .pixels { width: 120px; }
+  .hero .wrap { padding-top: 96px; }
+}
 </style>
 </head>
 <body>
@@ -139,9 +176,15 @@ footer code { overflow-wrap: anywhere; }
 
 <main>
   <div class="hero">
+    <div class="pixels" aria-hidden="true">
+      <i class="d"></i><i class="c"></i><i class="s"></i><i class="a"></i>
+      <i></i><i class="d"></i><i class="c"></i><i class="s"></i>
+      <i></i><i></i><i class="d"></i><i class="c"></i>
+      <i></i><i></i><i></i><i class="d"></i>
+    </div>
     <div class="wrap">
-      <p class="eyebrow">Model Context Protocol</p>
-      <h1>ImpactU en tu asistente de IA</h1>
+      <p class="tagline">Model Context Protocol</p>
+      <h1 class="bar"><span class="impact">Impact</span><span class="u">U</span> en tu asistente de IA</h1>
       <p class="lead">Conecta Claude o ChatGPT con ImpactU, el sistema abierto de información de investigación de Colombia,
         y pregunta en lenguaje natural por productos, investigadores, grupos, instituciones y revistas.</p>
       {{dev_notice}}
@@ -160,9 +203,10 @@ footer code { overflow-wrap: anywhere; }
     </div>
   </div>
 
-  <section id="conectar">
+  <section id="conectar" class="alt">
+    <p class="numeral" aria-hidden="true">01</p>
     <div class="wrap">
-      <h2>Cómo conectarlo</h2>
+      <h2 class="bar">1. ¿Cómo me conecto?</h2>
       <p class="section-intro">Se configura una sola vez. Después, menciona «ImpactU» en tus preguntas para que el asistente use el conector.</p>
       <div class="cards">
         <article class="card">
@@ -187,7 +231,7 @@ footer code { overflow-wrap: anywhere; }
         </article>
 
         <article class="card chatgpt">
-          <h3>ChatGPT <span class="pill pill-check">por verificar</span></h3>
+          <h3>ChatGPT <span class="pill">por verificar</span></h3>
           <ol>
             <li>Necesitas un plan de pago (Plus, Pro, Business, Enterprise o Edu). En Business, Enterprise y Edu, un administrador debe permitir los conectores MCP personalizados.</li>
             <li>En <a href="https://chatgpt.com">chatgpt.com</a> (web), abre <span class="kbd">Plugins</span> y elige <span class="kbd">+ → Add custom MCP server</span>.</li>
@@ -201,8 +245,9 @@ footer code { overflow-wrap: anywhere; }
   </section>
 
   <section id="ejemplos">
+    <p class="numeral" aria-hidden="true">02</p>
     <div class="wrap">
-      <h2>Qué puedes preguntar</h2>
+      <h2 class="bar">2. ¿Qué puedo preguntar?</h2>
       <ul class="examples">
         <li>«Usando ImpactU, ¿cuántos artículos publicó la Universidad del Valle en revistas Q1 en 2024?»</li>
         <li>«¿Cuáles son los 10 investigadores de la Universidad de Antioquia con más citas en ImpactU y cuál es su categoría en Minciencias?»</li>
@@ -215,9 +260,10 @@ footer code { overflow-wrap: anywhere; }
     </div>
   </section>
 
-  <section id="herramientas">
+  <section id="herramientas" class="alt">
+    <p class="numeral" aria-hidden="true">03</p>
     <div class="wrap">
-      <h2>Herramientas</h2>
+      <h2 class="bar">3. ¿Qué herramientas tiene?</h2>
       <p class="section-intro">Todas son de solo lectura y consultan la API pública de ImpactU.</p>
       <div class="table-wrap">
         <table>
@@ -241,9 +287,10 @@ footer code { overflow-wrap: anywhere; }
     </div>
   </section>
 
-  <section id="privacidad">
+  <section id="privacidad" class="night">
+    <p class="numeral" aria-hidden="true">04</p>
     <div class="wrap">
-      <h2>Datos y privacidad</h2>
+      <h2 class="bar">4. ¿Qué pasa con mis datos?</h2>
       <ul class="privacy">
         <li><strong>Solo lectura.</strong> Las herramientas consultan la API pública de ImpactU y no modifican nada.</li>
         <li><strong>Sin cuentas ni claves.</strong> Este servidor no guarda tus preguntas ni las respuestas; solo registros técnicos de acceso (dirección IP, hora y ruta).</li>
@@ -256,6 +303,7 @@ footer code { overflow-wrap: anywhere; }
 
 <footer>
   <div class="wrap">
+    <span class="motto">Datos abiertos · Software abierto · Infraestructuras colaborativas</span>
     <span>ImpactU es un desarrollo de Colav, Universidad de Antioquia.</span>
     <nav>
       <a href="https://impactu.colav.co">impactu.colav.co</a>

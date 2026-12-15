@@ -5,6 +5,7 @@ from importlib.resources import files
 from urllib.parse import quote, urlsplit
 
 TEMPLATE = files(__package__).joinpath("landing.html").read_text(encoding="utf-8")
+FONT = files(__package__).joinpath("static", "montserrat.woff2").read_bytes()  # Montserrat, latin subset, variable weight
 
 # the ImpactU mark (without the word), as the tab icon
 FAVICON = "data:image/svg+xml," + quote(

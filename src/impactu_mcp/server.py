@@ -546,6 +546,12 @@ async def healthz(request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok", "version": __version__, "api_base": API_BASE})
 
 
+@mcp.custom_route("/static/montserrat.woff2", methods=["GET"], include_in_schema=False)
+async def font(request: Request) -> Response:
+    """The landing page's font (Montserrat, SIL Open Font License 1.1: static/OFL.txt), so no font service sees visitors."""
+    return Response(landing.FONT, media_type="font/woff2", headers={"cache-control": "public, max-age=31536000, immutable"})
+
+
 @mcp.custom_route("/", methods=["GET"], include_in_schema=False)
 async def home(request: Request) -> Response:
     """Browsers get the landing page; scripts get the same facts as JSON. Both show this server's own URL."""
