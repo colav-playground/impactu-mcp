@@ -14,9 +14,10 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, Response
 
 from . import compact as C
+from . import landing
 from .api import API_BASE, ApiError, ImpactUClient, seg
 
 __version__ = "0.1.0"
@@ -545,13 +546,25 @@ async def healthz(request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok", "version": __version__, "api_base": API_BASE})
 
 
+@mcp.custom_route("/static/montserrat.woff2", methods=["GET"], include_in_schema=False)
+async def font(request: Request) -> Response:
+    """The landing page's font (Montserrat, SIL Open Font License 1.1: static/OFL.txt), so no font service sees visitors."""
+    return Response(landing.FONT, media_type="font/woff2", headers={"cache-control": "public, max-age=31536000, immutable"})
+
+
 @mcp.custom_route("/", methods=["GET"], include_in_schema=False)
-async def home(request: Request) -> JSONResponse:
+async def home(request: Request) -> Response:
+    """Browsers get the landing page; scripts get the same facts as JSON. Both show this server's own URL."""
+    url = f"{request.url.scheme}://{request.url.netloc}/mcp"
+    vary = {"vary": "accept"}
+    if "text/html" in request.headers.get("accept", ""):
+        return HTMLResponse(landing.render(url, API_BASE, __version__), headers=vary)
     return JSONResponse({
-        "name": "ImpactU MCP server", "version": __version__, "mcp_endpoint": "/mcp",
-        "how_to_use": "In Claude: Settings > Connectors > Add custom connector, URL https://mcp.impactu.colav.co/mcp",
+        "name": "ImpactU MCP server", "version": __version__, "mcp_endpoint": url, "api_base": API_BASE,
+        "how_to_use": f"Claude: Settings > Connectors > Add custom connector, URL {url}. "
+                      f"Claude Code: claude mcp add --transport http impactu {url}",
         "data": "https://impactu.colav.co", "docs": "https://help.impactu.colav.co",
-    })
+    }, headers=vary)
 
 
 def build_app():
@@ -575,12 +588,19 @@ def probe_friendly(inner):
     Claude's connector check (on Free accounts) probes the URL before connecting and reads a 405 as "this server
     wants sign-in". The server is stateless, so there is no session for a DELETE to end. The bare host also works as
     the endpoint (a connector URL entered without /mcp): everything but GET and HEAD on / goes to /mcp.
+    A person who opens /mcp in a browser is sent to the landing page at / instead of getting a 406; MCP clients
+    ask for text/event-stream or JSON, never for text/html first, so they are not affected.
     """
     allow = [(b"allow", b"GET, POST, DELETE, HEAD, OPTIONS")]
 
     async def app(scope, receive, send):
         if scope["type"] == "http" and scope["path"] == "/" and scope["method"] not in ("GET", "HEAD"):
             scope = {**scope, "path": "/mcp", "raw_path": b"/mcp"}
+        if (scope["type"] == "http" and scope["method"] == "GET" and scope["path"].rstrip("/") == "/mcp"
+                and dict(scope["headers"]).get(b"accept", b"").startswith(b"text/html")):
+            await send({"type": "http.response.start", "status": 302, "headers": [(b"location", b"/")]})
+            await send({"type": "http.response.body", "body": b""})
+            return
         if scope["type"] == "http" and scope["path"].rstrip("/") == "/mcp" and scope["method"] in ("HEAD", "OPTIONS", "DELETE"):
             if scope["method"] == "HEAD":
                 status, headers = 200, [(b"content-type", b"application/json")]

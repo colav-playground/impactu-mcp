@@ -23,6 +23,12 @@ users on the Free plan (which allows one custom connector). It needs no account 
   and upload it in Settings → Capabilities → Skills. Rebuild it after editing the skill:
   `cd skills && zip -qr -X ../dist/impactu-mcp-connector.zip impactu-mcp-connector`.
 
+Opening the server's address in a browser (or the `/mcp` URL, which redirects there) shows a landing page in Spanish
+with these steps, the connector URL of that deployment, example questions and the tools; it flags a server that uses
+the development API. Scripts asking `/` for JSON get the same facts as JSON. The page is
+`src/impactu_mcp/landing.html`, filled in by `landing.py`, in the style of the ImpactU manual; its font (Montserrat, SIL Open
+Font License 1.1, `static/OFL.txt`) is served by the server itself at `/static/montserrat.woff2`.
+
 ## Tools
 
 All tools are read-only.
